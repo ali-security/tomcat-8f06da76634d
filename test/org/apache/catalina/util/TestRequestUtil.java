@@ -258,6 +258,24 @@ public class TestRequestUtil {
 
 
     /*
+     * A long run of adjacent slashes after the context path must not make the derivation of the context path (used by
+     * AsyncContext.dispatch()) quadratic. Each slash in the run must not be treated as the end of a new candidate.
+     */
+    @Test(timeout = 30000)
+    public void testGetContextPathEncodedLongRunOfSlashes() {
+        String slashes = "/".repeat(100000);
+        doTestGetContextPathEncoded("/examples", "/examples/x" + slashes + "../../examples/async/async0",
+                "/examples/x" + slashes + "../../examples");
+    }
+
+
+    @Test(timeout = 30000)
+    public void testGetContextPathEncodedLongRunOfSlashesWithinContext() {
+        doTestGetContextPathEncoded("/examples", "/examples" + "/".repeat(100000) + "async/async0", "/examples");
+    }
+
+
+    /*
      * Path parameters are removed before the URI is decoded so an encoded solidus or reverse solidus within a path
      * parameter is not a separator.
      */
